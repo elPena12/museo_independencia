@@ -16,7 +16,7 @@ import { openDiploma } from "./ui/diploma.js";
 import { ICONS, escapeHTML } from "./ui/icons.js";
 
 import { createExitWarning } from "./ui/exitWarning.js";
-import { openFloreroPortal, PORTAL_URL } from "./ui/floreroPortal.js";
+import { openFloreroPortal, confirmPortalTravel, PORTAL_URL } from "./ui/floreroPortal.js";
 
 const DEMO = new URLSearchParams(location.search).get("demo") === "1";
 
@@ -63,6 +63,7 @@ async function main() {
     getState: () => store.state,
     hooks: {
       onExamine: (work) => app.actions.openWork(work),
+      onPortalEnter: () => app.actions.travelPortal(),
       onLockedDoor: (door) => {
         const sala = salas.find((s) => s.id === door.to);
         const need = sala?.unlockAt || 35;
@@ -150,19 +151,23 @@ async function main() {
   // ------------------------------------------------------------
   let pendingBefore = progress.pendingCheckpoint(store.state);
 
-  let portalActive = false;
   function maybeOpenPortal() {
-    if (!app.started || portalActive || modalCount() > 0 || store.state.floreroPortalSeen || progress.percent(store.state) < 35 || progress.checkpointPassed(store.state, 100)) return false;
-    portalActive = true;
-    const markSeen = () => { store.update(s => { s.floreroPortalSeen = true; }, "floreroPortal"); savePosition(); portalActive = false; };
-    openFloreroPortal({ audio,
-      onTravel: () => { markSeen(); exitWarning.navigate(PORTAL_URL); },
-      onStay: () => { markSeen(); const p = progress.pendingCheckpoint(store.state); if (p != null) { pendingBefore = p; openCabildo(app, p); } },
-    });
+    if (!app.started || modalCount() > 0 || store.state.floreroPortalSeen || progress.percent(store.state) < 35) return false;
+    store.update(s => { s.floreroPortalSeen = true; }, "floreroPortal");
+    savePosition();
+    openFloreroPortal({ onStay: () => {
+      const p = progress.pendingCheckpoint(store.state);
+      if (p != null) { pendingBefore = p; openCabildo(app, p); }
+    }});
     return true;
   }
 
   Object.assign(app.actions, {
+    async travelPortal() {
+      if (!app.started || modalCount() > 0) return;
+      if (maybeOpenPortal()) return;
+      if (await confirmPortalTravel()) exitWarning.navigate(PORTAL_URL);
+    },
     requestExit: () => exitWarning.request(new URL("./acerca.html", location.href).href),
     openWork: (work) => openWorkModal(app, work),
     openReport: () => openReport(app),
