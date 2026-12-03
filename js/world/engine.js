@@ -22,6 +22,10 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
   const ctx = canvas.getContext("2d");
   let dpr = 1, vw = 0, vh = 0, zoom = 1;
   let room = null;
+  let portalInside = false;
+  const portal = { x: 17.5 * TILE, y: 12 * TILE + 8, radius: 24 };
+  const portalAvailable = () => room?.sala === 1 && progress.percent(getState()) >= 35;
+  const insidePortal = () => Math.hypot(player.x - portal.x, player.y - portal.y) <= portal.radius;
   let player = createPlayer(0, 0);
   const cam = { x: 0, y: 0 };
   let paused = true;
@@ -87,6 +91,7 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
     if (isBlockedAt(room, player.x, player.y, isDoorOpenTile)) {
       player.x = room.defaultSpawn.x; player.y = room.defaultSpawn.y;
     }
+    portalInside = portalAvailable() && insidePortal();
     for (const p of room.paintings) loadThumb(p.work);
     snapCamera();
     target = null;
@@ -167,6 +172,13 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
       const tx = Math.floor(player.x / TILE), ty = Math.floor(player.y / TILE);
       const d = doorAtTile(tx, ty);
       if (d && isDoorUnlocked(d) && fade.dir === 0) useDoor(d);
+      if (portalAvailable()) {
+        const inside = insidePortal();
+        if (inside && !portalInside) {
+          portalInside = true;
+          hooks.onPortalEnter?.();
+        } else if (!inside) portalInside = false;
+      } else portalInside = false;
     } else {
       player.moving = false;
     }
@@ -207,6 +219,7 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
     ctx.drawImage(floorCache.canvas, 0, 0, room.pxW, room.pxH);
 
     drawDoors();
+    if (portalAvailable()) drawPortal();
     for (const fd of room.faceDeco) drawFaceDeco(fd);
     for (const p of room.paintings) if (p.kind === "wall") drawPainting(p);
 
@@ -230,6 +243,30 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
       ctx.fillStyle = `rgba(30,22,16,${fade.a})`;
       ctx.fillRect(0, 0, vw, vh);
     }
+  }
+
+  function drawPortal() {
+    const { x, y } = portal;
+    const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+    ctx.save();
+    ctx.translate(x, y);
+    // La elipse del suelo identifica la zona transitable.
+    ctx.fillStyle = "rgba(47,190,185,0.25)";
+    ctx.beginPath(); ctx.ellipse(0, 0, 25, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#e6c56c"; ctx.lineWidth = 2; ctx.stroke();
+    const g = ctx.createRadialGradient(0, -25, 2, 0, -25, 38);
+    g.addColorStop(0, "#e8fff0"); g.addColorStop(.35, "#67dbce");
+    g.addColorStop(.75, "#287681"); g.addColorStop(1, "#193b55");
+    ctx.shadowColor = "#70e8d5"; ctx.shadowBlur = 9 + pulse * 9;
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -25, 20, 32, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#f3d887"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.shadowBlur = 0;
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4 + time;
+      ctx.fillStyle = "#fff2bd"; ctx.beginPath();
+      ctx.arc(Math.cos(a) * 17, -25 + Math.sin(a) * 27, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawOutside() {
@@ -703,6 +740,10 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
   }
 
   function drawScreenLabels() {
+    if (portalAvailable()) {
+      const p = toScreen(portal.x, portal.y - 60);
+      pill("Portal · Mapa de museos", p.x, p.y, { bg: "#193b55", fg: "#fff2bd", size: 12, border: "#e6c56c" });
+    }
     // números de las placas
     const fsz = clamp(5.6 * zoom, 9, 12);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
