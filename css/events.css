@@ -1,0 +1,209 @@
+/* Advertencia de salida y escena del florero, con los colores del juego. */
+.exit-warning .modal-body {
+    text-align: center;
+}
+
+.exit-symbol {
+    display: block;
+    color: var(--wax);
+    font-size: 42px;
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+.exit-warning p {
+    margin: 14px 0;
+    line-height: 1.55;
+}
+
+.exit-question {
+    font-family: var(--serif);
+    font-size: 1.22rem;
+    font-weight: bold;
+}
+
+.exit-actions,
+.florero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.exit-actions .btn,
+.florero-actions .btn {
+    white-space: normal;
+    text-align: center;
+}
+
+.florero-modal .modal-panel {
+    width: min(620px, 100%);
+}
+
+.florero-modal .modal-body {
+    text-align: center;
+}
+
+.florero-stage {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    isolation: isolate;
+    margin: 18px 0;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at 50% 65%, #594333, #201711 75%);
+    border: 1px solid var(--gold);
+}
+
+.florero-plinth {
+    position: absolute;
+    bottom: 16px;
+    left: calc(50% - 85px);
+    width: 170px;
+    height: 20px;
+    border-radius: 5px;
+    background: linear-gradient(#b69a65, #58402a);
+    box-shadow: 0 8px 12px #100b08;
+}
+
+.florero-vase {
+    position: absolute;
+    width: 95px;
+    height: 126px;
+    left: calc(50% - 47.5px);
+    top: 15px;
+    transform-origin: 50% 75%;
+    filter: drop-shadow(0 5px 6px #0008);
+}
+
+.is-falling .florero-vase {
+    animation: florero-fall 1.45s ease-in forwards;
+}
+
+@keyframes florero-fall {
+
+    0%,
+    15% {
+        transform: translateY(0) rotate(0);
+    }
+
+    32% {
+        transform: translateY(6px) rotate(-16deg);
+    }
+
+    45% {
+        transform: translateY(13px) rotate(18deg);
+    }
+
+    100% {
+        transform: translateY(108px) rotate(77deg);
+    }
+}
+
+.is-broken .florero-vase {
+    visibility: hidden;
+}
+
+.florero-shards {
+    position: absolute;
+    bottom: 35px;
+    left: 50%;
+}
+
+.florero-shards i {
+    position: absolute;
+    width: 24px;
+    height: 19px;
+    background: linear-gradient(135deg, #fff2d4 40%, #b18b42 43%, #d4c09a 60%);
+    clip-path: polygon(8% 4%, 100% 27%, 62% 100%, 0 65%);
+    opacity: 0;
+}
+
+.is-broken .florero-shards i {
+    animation: florero-shatter 1s ease-out forwards;
+}
+
+@keyframes florero-shatter {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0);
+    }
+
+    45% {
+        opacity: 1;
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+    }
+
+    100% {
+        opacity: .9;
+        transform: translate(var(--dx), 0) rotate(var(--rot));
+    }
+}
+
+.florero-flash {
+    position: absolute;
+    inset: 0;
+    background: #ffe7a2;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.is-broken .florero-flash {
+    animation: florero-flash .4s ease-out;
+}
+
+@keyframes florero-flash {
+    0% {
+        opacity: .65;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.florero-gateway {
+    position: absolute;
+    width: 145px;
+    height: 188px;
+    left: calc(50% - 72.5px);
+    bottom: 31px;
+    border: 4px solid #ffdf91;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #fff5c8 0%, #e6a841 15%, #3d7d82 48%, #153846 70%);
+    box-shadow: 0 0 18px #ffdb76, inset 0 0 18px #fff1b0, 0 0 60px #50c6c2;
+    opacity: 0;
+    transform: scale(.05);
+    transition: transform .85s ease-out, opacity .65s ease-out;
+}
+
+.portal-open .florero-gateway {
+    opacity: 1;
+    transform: scale(1);
+    animation: portal-glow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes portal-glow {
+    to {
+        box-shadow: 0 0 32px #ffdb76, inset 0 0 30px #fff1b0, 0 0 82px #50c6c2;
+    }
+}
+
+.florero-status {
+    min-height: 3em;
+    line-height: 1.5;
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .florero-stage *,
+    .florero-stage *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .is-broken .florero-shards i {
+        opacity: 1;
+        transform: translate(var(--dx), 0) rotate(var(--rot));
+    }
+}

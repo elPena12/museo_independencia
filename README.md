@@ -95,3 +95,10 @@ Integrantes:
 - Juan Diego Peña Valderrama
 
 Fuentes: fichas de las obras del Museo de la Independencia Casa del Florero en Google Arts & Culture.
+
+## Eventos nuevos: advertencia y portal del florero
+
+- Durante una partida sin diploma, «Salir del juego» (menú de pausa) y los enlaces de salida muestran una confirmación personalizada. La salida del menú lleva a `acerca.html`. El cierre de pestaña, recarga y navegación externa desde el navegador usan `beforeunload`, cuyo texto y botones son controlados por el navegador; no se garantiza en todos los dispositivos.
+- Al alcanzar al menos 35 % de obras documentadas, después de cerrar la ficha de la obra, se reproduce una escena simbólica del florero. Tras abrirse el portal hay cinco segundos para elegir continuar en el museo o viajar al sitio externo; por defecto se viaja automáticamente. El Cabildo sigue disponible y no se aprueba automáticamente.
+- `floreroPortalSeen` se guarda en la partida existente (`cronista1810.v1`), evita repetir el evento al volver y se reinicia al comenzar una partida nueva. Las partidas previas sin este campo son compatibles.
+- Prueba rápida: abre `index.html?demo=1` mediante un servidor HTTP, comienza una partida nueva y ejecuta `cronistaDemo.completeMany(18)` en la consola. Para la advertencia, pulsa Escape y elige «Salir del juego».

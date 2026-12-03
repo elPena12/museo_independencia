@@ -79,6 +79,7 @@ export function openPause(app) {
       </div>
       ${demo ? `<button type="button" class="btn btn-demo" data-act="demo">Completar obra cercana <small>(modo de prueba)</small></button>` : ""}
       <a class="btn btn-ghost" href="./acerca.html">${ICONS.info}<span>Sobre el proyecto</span></a>
+      <button type="button" class="btn btn-danger-ghost" data-act="exit">Salir del juego</button>
       <button type="button" class="btn btn-text" data-act="home">Volver a la pantalla de inicio</button>
     </div>`;
   const on = (act, fn) => m.body.querySelector(`[data-act="${act}"]`)?.addEventListener("click", fn);
@@ -95,6 +96,7 @@ export function openPause(app) {
   on("music", toggle("music"));
   on("sfx", toggle("sfx"));
   on("demo", () => { m.close(); app.actions.demoCompleteNearest(); });
+  on("exit", () => app.actions.requestExit());
   on("home", () => { m.close(); app.actions.goHome(); });
   return m;
 }

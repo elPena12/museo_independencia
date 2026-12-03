@@ -16,6 +16,7 @@ export function defaultState() {
     playMs: 0,
     works: {},
     coins: 0,
+    floreroPortalSeen: false,
     badges: [],
     checkpoints,
     position: { sala: 1, x: null, y: null },
@@ -29,6 +30,7 @@ function sanitize(raw) {
   const s = { ...base, ...raw };
   s.player = { ...base.player, ...(raw.player || {}) };
   s.works = raw.works && typeof raw.works === "object" ? raw.works : {};
+  s.floreroPortalSeen = raw.floreroPortalSeen === true;
   s.coins = Number.isFinite(raw.coins) ? raw.coins : 0;
   s.playMs = Number.isFinite(raw.playMs) ? raw.playMs : 0;
   s.badges = Array.isArray(raw.badges) ? raw.badges.slice() : [];
