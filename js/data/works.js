@@ -302,8 +302,8 @@ export const works = [
     technique: "Sin datos",
     registro: "Reg. 528",
     sala: 2,
-    image: "./assets/artworks/reloj-de-mesa-o-pared.jpg",
-    description: "Reloj de mesa o pared del siglo XX que hace parte de la colección del museo. La ficha no publica datos sobre su técnica, sus medidas ni su historia. Aquí lo ves en una ilustración, porque no contamos con una fotografía de la pieza.",
+    image: "./assets/artworks/reloj-de-mesa-o-pared.png",
+    description: "Reloj de mesa o pared del siglo XX que hace parte de la colección del museo. La ficha no publica datos sobre su técnica, sus medidas ni su historia.",
     funFact: "",
     game: { type: "codigo", data: { message: "MEDIR EL TIEMPO", hint: "¿Para qué sirve este objeto?" } },
     questions: [
