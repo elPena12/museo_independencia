@@ -23,7 +23,7 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
   let dpr = 1, vw = 0, vh = 0, zoom = 1;
   let room = null;
   let portalInside = false;
-  const portal = { x: 17.5 * TILE, y: 12 * TILE + 8, radius: 24 };
+  const portal = { x: 18.5 * TILE, y: 12 * TILE + 8, radius: 32 };
   const portalAvailable = () => room?.sala === 1 && progress.percent(getState()) >= 35;
   const insidePortal = () => Math.hypot(player.x - portal.x, player.y - portal.y) <= portal.radius;
   let player = createPlayer(0, 0);
@@ -219,7 +219,6 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
     ctx.drawImage(floorCache.canvas, 0, 0, room.pxW, room.pxH);
 
     drawDoors();
-    if (portalAvailable()) drawPortal();
     for (const fd of room.faceDeco) drawFaceDeco(fd);
     for (const p of room.paintings) if (p.kind === "wall") drawPainting(p);
 
@@ -233,6 +232,9 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
     }
 
     drawLights();
+    if (portalAvailable()) {
+        drawPortal();
+    }
     if (target?.kind === "work") drawHalo(target.painting);
 
     // capa de pantalla (textos nítidos)
